@@ -1,4 +1,4 @@
-import { displayFromMm, inputToMm } from '../utils/geometry';
+import { displayFromMm, formatUnit, inputToMm } from '../utils/geometry';
 
 function NumberField({ id, label, value, unit, min, max, step, onChange }) {
   return (
@@ -69,7 +69,7 @@ export default function ControlsPanel({ settings, onChange, onSavePreset, onLoad
             <span>{settings.flapStyle === 'rounded' ? 'Corner radius' : 'Angle depth'}</span>
             <div className="range-row">
               <input id="flap-shape-depth" type="range" min="0" max="60" value={settings.flapShapeDepth} onChange={(event) => update('flapShapeDepth', Number(event.target.value))} />
-              <strong>{settings.flapShapeDepth} mm</strong>
+              <strong>{formatUnit(settings.flapShapeDepth, settings.unit)}</strong>
             </div>
           </label>
         )}
@@ -78,7 +78,7 @@ export default function ControlsPanel({ settings, onChange, onSavePreset, onLoad
             <span>Angled edge curve</span>
             <div className="range-row">
               <input id="angled-corner-radius" type="range" min="0" max="40" value={settings.angledCornerRadius ?? 0} onChange={(event) => update('angledCornerRadius', Number(event.target.value))} />
-              <strong>{settings.angledCornerRadius ?? 0} mm</strong>
+              <strong>{formatUnit(settings.angledCornerRadius ?? 0, settings.unit)}</strong>
             </div>
           </label>
         )}

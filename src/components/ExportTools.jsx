@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import { getBackFlapPdfPoints, getBackFlapPdfStitchPoints } from '../utils/geometry';
+import { formatUnit, getBackFlapPdfPoints, getBackFlapPdfStitchPoints } from '../utils/geometry';
 
 export default function ExportTools({ layout, pattern, settings, onPrint }) {
   function downloadSvg() {
@@ -31,7 +31,8 @@ export default function ExportTools({ layout, pattern, settings, onPrint }) {
       <div className="export-note">
         <dl>
           <div><dt>Unit engine</dt><dd>mm</dd></div>
-          <div><dt>Seam</dt><dd>{pattern.seam.toFixed(1)} mm</dd></div>
+          <div><dt>Display unit</dt><dd>{settings.unit}</dd></div>
+          <div><dt>Seam</dt><dd>{formatUnit(pattern.seam, settings.unit)}</dd></div>
           <div><dt>Zipper</dt><dd>{settings.zipperEnabled ? 'enabled' : 'off'}</dd></div>
         </dl>
       </div>
@@ -108,7 +109,7 @@ function drawPiece(pdf, piece, settings, context) {
   pdf.text(piece.name, left + 3, top + 7, { maxWidth: Math.max(24, width - 6) });
   pdf.setFontSize(4.5);
   pdf.text(piece.metadata.cut, left + 3, top + 12, { maxWidth: Math.max(24, width - 6) });
-  pdf.text(`${formatPdfNumber(piece.originalWidth ?? piece.width)} mm x ${formatPdfNumber(piece.originalHeight ?? piece.height)} mm`, left + 3, top + height - 3);
+  pdf.text(`${formatPdfDimension(piece.originalWidth ?? piece.width, settings.unit)} x ${formatPdfDimension(piece.originalHeight ?? piece.height, settings.unit)}`, left + 3, top + height - 3);
 }
 
 function drawPieceDetails(pdf, piece, settings, metrics) {
@@ -419,6 +420,6 @@ function drawPdfLabel(pdf, label, left, top) {
   pdf.text(label, left, top);
 }
 
-function formatPdfNumber(value) {
-  return Number(value.toFixed(1));
+function formatPdfDimension(value, unit) {
+  return formatUnit(value, unit);
 }

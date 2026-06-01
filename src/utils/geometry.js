@@ -91,7 +91,7 @@ export function calculatePattern(settings) {
     {
       id: 'scale-check',
       type: 'scaleCheck',
-      name: '50 mm scale check',
+      name: `${formatUnit(50, settings.unit)} scale check`,
       width: 50,
       height: 50,
       metadata: { cut: 'Print calibration' },
@@ -114,6 +114,14 @@ export function calculatePattern(settings) {
 
 export function formatMm(value) {
   return `${Number(value.toFixed(1))} mm`;
+}
+
+export function formatUnit(value, unit) {
+  if (unit === 'in') {
+    return `${Number(mmToInches(value).toFixed(2))} in`;
+  }
+
+  return formatMm(value);
 }
 
 export function getFlapShapeDepth(value, bodyWidth, flapHeight) {

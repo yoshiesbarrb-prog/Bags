@@ -1,4 +1,4 @@
-import { formatMm, getBackFlapCutPath, getBackFlapStitchPath } from '../utils/geometry';
+import { formatUnit, getBackFlapCutPath, getBackFlapStitchPath } from '../utils/geometry';
 
 export function PatternSvg({ layout, settings, includeBackground = true }) {
   return (
@@ -26,12 +26,12 @@ export default function PatternCanvas({ layout, pattern, settings }) {
       <div className="canvas-toolbar">
         <div>
           <p className="eyebrow">Live SVG preview</p>
-          <h2>{layout.mode === 'a4' ? `Print-ready ${layout.paper?.name ?? 'A4'} layout` : 'Pattern workspace'}</h2>
+          <h2>{layout.mode === 'a4' ? `Print-ready ${layout.paper?.name ?? 'A4'} layout (${settings.unit})` : `Pattern workspace (${settings.unit})`}</h2>
         </div>
         <div className="stats-grid">
-          <span>Body {formatMm(pattern.bodyWidth)} x {formatMm(pattern.bodyHeight)}</span>
-          <span>Flap {formatMm(pattern.flapHeight)}</span>
-          <span>Gusset depth {formatMm(pattern.gussetDepth)}</span>
+          <span>Body {formatUnit(pattern.bodyWidth, settings.unit)} x {formatUnit(pattern.bodyHeight, settings.unit)}</span>
+          <span>Flap {formatUnit(pattern.flapHeight, settings.unit)}</span>
+          <span>Gusset depth {formatUnit(pattern.gussetDepth, settings.unit)}</span>
         </div>
       </div>
       <div className="svg-frame">
@@ -67,7 +67,7 @@ function PatternPiece({ piece, settings }) {
   const seam = (metadata.seam ?? 0) * (piece.scale ?? 1);
 
   if (piece.type === 'scaleCheck') {
-    return <ScaleCheck piece={piece} />;
+    return <ScaleCheck piece={piece} settings={settings} />;
   }
 
   return (
@@ -83,7 +83,7 @@ function PatternPiece({ piece, settings }) {
       {settings.closureType !== 'none' && <ClosureMarks piece={piece} settings={settings} />}
       <text className="piece-title" x={Math.min(12, width * 0.08)} y={Math.min(18, height * 0.22)}>{piece.name}</text>
       <text className="piece-subtitle" x={Math.min(12, width * 0.08)} y={Math.min(32, height * 0.42)}>{metadata.cut}</text>
-      <text className="piece-dimensions" x={Math.min(12, width * 0.08)} y={height - 8}>{formatMm(piece.originalWidth ?? width)} x {formatMm(piece.originalHeight ?? height)}</text>
+      <text className="piece-dimensions" x={Math.min(12, width * 0.08)} y={height - 8}>{formatUnit(piece.originalWidth ?? width, settings.unit)} x {formatUnit(piece.originalHeight ?? height, settings.unit)}</text>
     </g>
   );
 }
@@ -232,13 +232,13 @@ function renderPieceDetails(piece, settings) {
   return <line className="grain-line" x1={piece.width / 2} x2={piece.width / 2} y1="16" y2={piece.height - 16} />;
 }
 
-function ScaleCheck({ piece }) {
+function ScaleCheck({ piece, settings }) {
   return (
     <g className="pattern-piece scale-check" transform={`translate(${piece.x} ${piece.y})`}>
       <rect className="cut-line" x="0" y="0" width={piece.width} height={piece.height} />
       <line className="fold-line" x1="0" x2={piece.width} y1={piece.height / 2} y2={piece.height / 2} />
       <line className="fold-line" x1={piece.width / 2} x2={piece.width / 2} y1="0" y2={piece.height} />
-      <text className="piece-title" x="5" y="18">50 mm</text>
+      <text className="piece-title" x="5" y="18">{formatUnit(50, settings.unit)}</text>
       <text className="piece-subtitle" x="5" y="34">scale check</text>
     </g>
   );
